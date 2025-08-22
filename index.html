@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Instagram Services | Dhiren</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    h1, h2, h3 {
+      color: #38bdf8;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .auth-page, .main-content, .dashboard {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 30px;
+      width: 100%;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .auth-page { max-width: 400px; text-align: center; }
+    .main-content { max-width: 450px; display: none; text-align: center; }
+    .dashboard { max-width: 1400px; display: none; }
+
+    .input-group {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fff;
+      outline: none;
+      transition: border 0.3s;
+    }
+    .input-group input:focus {
+      border-color: #38bdf8;
+    }
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+            padding: 12px 30px;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      background: transparent;
+      color: #38bdf8;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      transition: color 0.3s, background-color 0.4s;
+      z-index: 1;
+      margin-bottom: 10px;
+    }
+    .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+    .btn .btn-text { transition: opacity 0.2s; }
+    .btn .loader {
+        display: none;
+        position: absolute;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 3px solid #38bdf8;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+    }
+    .btn.loading .btn-text { opacity: 0; }
+    .btn.loading .loader { display: block; }
+
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .btn::before {
+              content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 300%;
+      height: 300%;
+      background: #38bdf8;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.4s ease;
+      z-index: -1;
+    }
+    .btn:not(:disabled):hover::before {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .btn:not(:disabled):hover {
+      color: #0f172a;
+    }
+    .btn-action {
+        padding: 5px 15px;
+        font-size: 0.9em;
+        border-color: #22c55e;
+        color: #22c55e;
+        min-height: 38px;
+    }
+    .btn-action::before { background: #22c55e; }
+    .btn-action:not(:disabled):hover { color: #0f172a; }
+
+    .service-tabs {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 20px;
+                border-bottom: 2px solid #334155;
+    }
+    .tab-btn {
+        padding: 8px 12px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-family: 'Poppins', sans-serif;
+        border-bottom: 3px solid transparent;
+        transition: color 0.3s, border-color 0.3s;
+    }
+    .tab-btn.active {
+        color: #38bdf8;
+        border-bottom-color: #38bdf8;
+        font-weight: 600;
+    }
+
+
+    .toggle-link {
+      margin-top: 20px;
+      font-size: 0.95em;
+    }
+    .toggle-link a {
+      color: #38bdf8;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .hidden { display: none; }
+
+    .header-controls {
+        position: fixed;
+        top: 20px;
+                right: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        z-index: 10;
+    }
+    .wallet {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-weight: bold;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    /* Notification Bell Styles */
+    .notification-bell {
+        position: relative;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        background: #1e293b;
+        border: 2px solid #94a3b8;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #94a3b8;
+                transition: color 0.3s, border-color 0.3s;
+    }
+    .notification-bell:hover {
+        color: #38bdf8;
+        border-color: #38bdf8;
+    }
+    .notification-dot {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 8px;
+        height: 8px;
+        background: #f87171;
+        border-radius: 50%;
+        border: 1px solid #1e293b;
+        display: none;
+    }
+    .notification-dot.active { display: block; }
+    .notification-panel {
+        display: none;
+        position: absolute;
+        top: 55px;
+        right: 0;
+        width: 300px;
+        max-height: 400px;
+        overflow-y: auto;
+        background: #1e293b;
+        border: 2px solid #334155;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+        z-index: 1001;
+    }
+        .notification-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid #334155;
+        font-size: 0.85em;
+    }
+    .notification-item:last-child { border-bottom: none; }
+    .notification-item small { color: #94a3b8; font-size: 0.9em; }
+
+    .box {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .qr-code img {
+      max-width: 200px;
+      border-radius: 8px;
+    }
+    
+    /* --- Custom Alert Styles with Animations --- */
+    #customAlert {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #38bdf8; /* Default info color */
+      border: 2px solid #38bdf8; /* Default info border */
+      padding: 15px 25px;
+            border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      z-index: 9999;
+      text-align: center;
+      font-weight: 600;
+      max-width: 90%;
+      animation: fadeInOut 4s ease forwards;
+    }
+    #customAlert.success {
+        color: #22c55e;
+        border-color: #22c55e;
+        animation: successAnimation 0.5s ease-in-out, fadeInOut 4.5s ease forwards;
+    }
+    #customAlert.error {
+        color: #ef4444;
+        border-color: #ef4444;
+        animation: errorAnimation 0.5s ease-in-out, fadeInOut 4.5s ease forwards;
+    }
+    
+    .referral-alert { padding: 20px; max-width: 380px; }
+    .referral-alert h3 { margin-top: 0; }
+    .referral-alert p { font-size: 0.9em; line-height: 1.5; }
+    .referral-alert .input-group { margin-bottom: 10px; }
+    .referral-alert .input-group input {
+        background: #0f172a;
+        border: 1px dashed #334155;
+        color: #94a3b8;
+        font-weight: normal;
+        text-align: center;
+        padding: 8px;
+    }
+    .referral-alert .input-group input:focus { border-color: #38bdf8; }
+    .referral-alert .input-group label { text-align: center; font-size: 0.9em; }
+
+    /* --- Keyframe Animations --- */
+    @keyframes fadeInOut { 0% { opacity: 0; transform: translateX(-50%) translateY(-20px); } 10% { opacity: 1; transform: translateX(-50%) translateY(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); } }
+    @keyframes successAnimation { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.05); } }
+    @keyframes errorAnimation { 0% { transform: translateX(-50%); } 25% { transform: translateX(calc(-50% - 5px)); } 50% { transform: translateX(calc(-50% + 5px)); } 75% { transform: translateX(calc(-50% - 3px)); } 100% { transform: translateX(-50%); } }
+
+
+    .history-section, .faq-section, .profile-section { margin-top: 30px; background: #1e293b; border: 2px solid #334155; border-radius: 12px; padding: 20px; width: 100%; text-align: left; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+    .history-section h3, .faq-section h3, .profile-section h3 { margin-top: 0; }
+    .history-item, .faq-item, .profile-stat { border-bottom: 1px solid #334155; padding: 10px 0; font-size: 0.9em; word-wrap: break-word; }
+    .history-item:last-child, .faq-item:last-child, .profile-stat:last-child { border-bottom: none; }
+    .faq-item h4 { margin: 0 0 5px 0; color: #94a3b8; }
+    .profile-stat strong { color: #94a3b8; display: inline-block; width: 120px; }
+
+    .discount-info { color: #22c55e; font-size: 0.85em; font-weight: 600; margin-top: -10px; min-height: 1.2em; }
+
+    .status-pending { color: #f59e0b; }
+        .status-completed { color: #22c55e; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    .card { background: #0f172a; border: 2px solid #334155; border-radius: 12px; padding: 20px; text-align: center; transition: transform 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+    .card h3 { margin: 0 0 10px; font-size: 1.2em; }
+    .card p { margin: 0; font-size: 1.5em; font-weight: bold; }
+
+    .admin-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+    .admin-column { display: flex; flex-direction: column; gap: 20px; }
+
+    .admin-list { text-align: left; background: #0f172a; border: 2px solid #334155; padding: 20px; border-radius: 12px; max-height: 400px; overflow-y: auto; }
+    .admin-list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #334155; word-wrap: break-word; }
+    .admin-list-item:last-child { border-bottom: none; }
+
+    .menu-container { position: fixed; top: 20px; left: 20px; z-index: 1000; }
+    .menu-icon { width: 30px; height: 30px; display: flex; flex-direction: column; justify-content: space-around; cursor: pointer; }
+    .dot { width: 5px; height: 5px; background-color: #38bdf8; border-radius: 50%; margin: 0 auto; }
+    .dropdown-menu { display: none; position: absolute; top: 40px; left: 0; background: #1e293b; border: 2px solid #334155; border-radius: 8px; padding: 5px; box-shadow: 0 8px 30px rgba(0,0,0,0.5); min-width: 150px; }
+        .dropdown-menu.show { display: block; }
+    .dropdown-item { display: block; width: 100%; padding: 8px 12px; background: transparent; border: none; color: #94a3b8; text-align: left; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 0.9em; border-radius: 6px; margin-bottom: 5px; }
+    .dropdown-item:hover { background: #334155; color: #fff; }
+    .logout-btn-menu { background: transparent; border: 1px solid #f87171; color: #f87171; }
+    .logout-btn-menu:hover { background: #f87171; color: #0f172a; }
+
+    @media (max-width: 500px) { .header-controls { right: 10px; gap: 10px; } .wallet { font-size: 0.85em; padding: 6px 15px; } .notification-bell { width: 35px; height: 35px; } }
+  </style>
+</head>
+<body>
+
+  <div class="menu-container hidden" id="menuContainer">
+    <div class="menu-icon" onclick="toggleMenu()"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="dropdown-menu" id="dropdownMenu">
+        <button id="referralBtn" class="dropdown-item" onclick="showReferralInfo()">Refer & Earn</button>
+        <button class="dropdown-item" onclick="openWhatsAppSupport()">Customer Support</button>
+        <button class="dropdown-item" onclick="openInstagram()">Follow on Instagram</button>
+        <button class="dropdown-item logout-btn-menu" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="header-controls hidden" id="headerControls">
+            <div class="wallet">₹<span id="balance">0.00</span></div>
+      <div class="notification-bell" onclick="toggleNotifications()">
+          <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+          <div class="notification-dot" id="notificationDot"></div>
+          <div class="notification-panel" id="notificationPanel"></div>
+      </div>
+  </div>
+
+
+  <div class="auth-page" id="loginPage">
+    <h1>Login</h1>
+    <div class="input-group"><label>Username</label><input type="text" id="loginUsername"></div>
+    <div class="input-group"><label>Password</label><input type="password" id="loginPassword"></div>
+    <button class="btn" onclick="login()"><span class="btn-text">Login</span><div class="loader"></div></button>
+    <div class="toggle-link">Don't have an account? <a onclick="showRegister()">Register</a></div>
+  </div>
+
+  <div class="auth-page hidden" id="registerPage">
+    <h1>Register</h1>
+    <div class="input-group"><label>Username</label><input type="text" id="registerUsername"></div>
+    <div class="input-group"><label>Password</label><input type="password" id="registerPassword"></div>
+        <div class="input-group"><label>Email</label><input type="email" id="registerEmail"></div>
+    <div class="input-group"><label>Referral Code (Optional)</label><input type="text" id="registerReferralCode"></div>
+    <button class="btn" onclick="register()"><span class="btn-text">Register</span><div class="loader"></div></button>
+    <div class="toggle-link">Already have an account? <a onclick="showLogin()">Login</a></div>
+  </div>
+
+  <div class="main-content" id="mainContent">
+    <h1>Our Services</h1>
+    <div class="service-tabs">
+        <button id="followersTab" class="tab-btn active" onclick="showService('followers')">Buy Followers</button>
+        <button id="likesTab" class="tab-btn" onclick="showService('likes')">Buy Likes</button>
+        <button id="viewsTab" class="tab-btn" onclick="showService('views')">Buy Views</button>
+        <button id="profileTab" class="tab-btn" onclick="showService('profile')">Profile</button>
+        <button id="faqTab" class="tab-btn" onclick="showService('faq')">FAQ</button>
+    </div>
+
+    <!-- SERVICES -->
+    <div id="followersService" class="service-panel"><div class="box"><p><strong>Price:</strong> ₹57 per 1K</p><p><strong>Min:</strong> 50 | <strong>Max:</strong> 100,000</p><p style="color: #22c55e; font-size: 0.9em;">Bulk discounts available!</p></div><div class="input-group"><label>Instagram Profile Link</label><input type="url" id="followersLink"></div><div class="input-group"><label>Quantity</label><input type="number" id="followersQuantity" oninput="calculateTotal('followers')"></div><p><strong>Total Cost: ₹<span id="followersTotal">0.00</span></strong></p><p class="discount-info" id="followersDiscountInfo"></p><button class="btn" onclick="placeOrder('followers', this)"><span class="btn-text">Place Order</span><div class="loader"></div></button></div>
+    <div id="likesService" class="service-panel hidden"><div class="box"><p><strong>Price:</strong> ₹4 per 1K</p><p><strong>Min:</strong> 100 | <strong>Max:</strong> 50,000</p><p style="color: #22c55e; font-size: 0.9em;">Bulk discounts available!</p></div><div class="input-group"><label>Instagram Post Link</label><input type="url" id="likesLink"></div><div class="input-group"><label>Quantity</label><input type="number" id="likesQuantity" oninput="calculateTotal('likes')"></div><p><strong>Total Cost: ₹<span id="likesTotal">0.00</span></strong></p><p class="discount-info" id="likesDiscountInfo"></p><button class="btn" onclick="placeOrder('likes', this)"><span class="btn-text">Place Order</span><div class="loader"></div></button></div>
+        <div id="viewsService" class="service-panel hidden"><div class="box"><p><strong>Price:</strong> ₹0.85 per 1K</p><p><strong>Min:</strong> 500 | <strong>Max:</strong> 1,000,000</p></div><div class="input-group"><label>Instagram Post/Reel Link</label><input type="url" id="viewsLink"></div><div class="input-group"><label>Quantity</label><input type="number" id="viewsQuantity" oninput="calculateTotal('views')"></div><p><strong>Total Cost: ₹<span id="viewsTotal">0.00</span></strong></p><p class="discount-info" id="viewsDiscountInfo"></p><button class="btn" onclick="placeOrder('views', this)"><span class="btn-text">Place Order</span><div class="loader"></div></button></div>
+    <div id="profileService" class="profile-section service-panel hidden"><h3>My Profile</h3><div id="profileStats"><div class="profile-stat"><strong>Username:</strong> <span id="profileUsername"></span></div><div class="profile-stat"><strong>Email:</strong> <span id="profileEmail"></span></div><div class="profile-stat"><strong>Balance:</strong> ₹<span id="profileBalance"></span></div><div class="profile-stat"><strong>Joined On:</strong> <span id="profileRegDate"></span></div><div class="profile-stat"><strong>Total Orders:</strong> <span id="profileTotalOrders"></span></div><div class="profile-stat"><strong>Total Spent:</strong> ₹<span id="profileTotalSpent"></span></div></div><hr style="border-color: #334155; margin: 20px 0;"><h3>Change Password</h3><div class="input-group"><label>Current Password</label><input type="password" id="currentPassword"></div><div class="input-group"><label>New Password</label><input type="password" id="newPassword"></div><div class="input-group"><label>Confirm New Password</label><input type="password" id="confirmNewPassword"></div><button class="btn" onclick="changePassword(this)"><span class="btn-text">Update Password</span><div class="loader"></div></button></div>
+    <div id="faqService" class="faq-section service-panel hidden"><div class="faq-item"><h4>How do I add money to my account?</h4><p>Go to the "Add Money" section below. Enter the amount you wish to add, and then scan the QR code using any UPI app (Paytm, GPay, PhonePe). After paying, enter the 12-digit UTR/Transaction ID number and click "Submit UTR". The admin will verify your payment and add the balance to your account shortly.</p></div><div class="faq-item"><h4>How does the referral system work?</h4><p>Click the menu icon (three dots) and select "Refer & Earn" to get your unique referral code and link. When a new user signs up using your link or code, the admin will reward you with a ₹5.00 bonus after verification. You can refer as many people as you like!</p></div><div class="faq-item"><h4>How do I contact customer support?</h4><p>For any issues or queries, you can contact our customer care at 9864676439.</p></div><div class="faq-item"><h4>How long does it take for my balance to be updated?</h4><p>Balance updates are done manually by the admin after verification. It usually takes between 5 to 30 minutes. If it takes longer, please contact the admin.</p></div><div class="faq-item"><h4>How long do orders take to complete?</h4><p>Orders are marked as "Pending" as soon as you place them. The admin will process them manually. Delivery usually starts within an hour. The speed depends on the service and quantity.</p></div><div class="faq-item"><h4>Is this service safe for my Instagram account?</h4><p>Yes, our services are safe. We use high-quality promotion methods that do not violate Instagram's terms of service. We will never ask for your password.</p></div></div>
+    <hr style="border-color: #334155; margin: 30px 0;">
+        <h2>Add Money</h2><div class="box"><div class="input-group"><label>Amount</label><input type="number" id="amount" min="10"></div><div class="qr-code"><p><strong>Scan to Pay:</strong></p><a href="https://ibb.co/9HKFLXdP"><img src="https://i.ibb.co/v4y7G5M9/Navi-QR-Jusnara-Begum-15072025161548670.png" alt="Navi-QR-Jusnara-Begum-15072025161548670" border="0"></a><p><a href="upi://pay?pa=jusnarabegum991@naviaxis&pn=Jusnara%20Begum" style="color: #38bdf8;">Pay Jusnara Begum using UPI</a></p></div><div class="input-group"><label>UTR Number</label><input type="text" id="utr"></div><button class="btn" onclick="submitUTR(this)"><span class="btn-text">Submit UTR</span><div class="loader"></div></button></div>
+    <div class="history-section" id="paymentHistory"><h3>My Payment History</h3><div id="paymentList"></div></div><div class="history-section" id="orderHistory"><h3>My Recent Orders</h3><div id="orderList"></div></div>
+  </div>
+
+  <div class="dashboard" id="adminDashboard">
+    <h1>Admin Dashboard</h1>
+    <div class="stats"><div class="card"><h3>Total Users</h3><p id="totalUsers">0</p></div><div class="card"><h3>Total Orders</h3><p id="totalOrders">0</p></div><div class="card"><h3>Total Revenue</h3><p>₹<span id="totalRevenue">0.00</span></p></div></div>
+    <div class="box"><h3>Search & Filter</h3><div class="input-group"><label for="adminSearchInput">Search by Username, Link, UTR, etc.</label><input type="text" id="adminSearchInput" oninput="populateAdminDashboard()" placeholder="Start typing to search all lists..."></div></div>
+    <div class="box"><h3>Manual Fund Management</h3><div class="input-group"><label>Username</label><input type="text" id="adminUsernameInput" placeholder="Enter username"></div><div class="input-group"><label>Amount</label><input type="number" id="adminAmountInput" placeholder="Enter amount (can be negative)"></div><button class="btn btn-action" onclick="adminAddMoney()"><span class="btn-text">Update Funds</span><div class="loader"></div></button></div>
+    <div class="box"><h3>Data Backup & Restore</h3><p style="font-size: 0.9em; color: #94a3b8;">Export all application data to a JSON file as a backup. You can restore from this file if data is lost.</p><button class="btn" onclick="backupData()">Export Data</button><input type="file" id="importFile" class="hidden" accept=".json" onchange="handleFileSelect(event)"><button class="btn" onclick="document.getElementById('importFile').click()">Import Data</button></div>
+    <div class="admin-columns"><div class="admin-column"><div class="admin-list"><h3 class="status-pending">Pending Followers</h3><div id="pendingFollowersList"></div></div><div class="admin-list"><h3 class="status-pending">Pending Likes</h3><div id="pendingLikesList"></div></div><div class="admin-list"><h3 class="status-pending">Pending Views</h3><div id="pendingViewsList"></div></div></div><div class="admin-column"><div class="admin-list"><h3 class="status-pending">Pending Payments</h3><div id="pendingPaymentsList"></div></div><div class="admin-list"><h3 class="status-completed">Completed Orders</h3><div id="completedOrdersList"></div></div><div class="admin-list"><h3 class="status-completed">Completed Payments</h3><div id="completedPaymentsList"></div></div></div><div class="admin-column"><div class="admin-list"><h3 class="status-pending">Pending Referral Rewards</h3><div id="pendingReferralsList"></div></div><div class="admin-list"><h3 class="status-completed">Completed Referrals</h3><div id="rewardedReferralsList"></div></div></div></div>
+  </div>
+
+  <div id="customAlert"><p id="customAlertMsg"></p></div>
+
+  <script>
+      // --- CONFIGURATION ---
+    const adminUser = "anime_x_stake_6960", adminPass = "anime_x_stake_anime_lover_6960", REFERRAL_REWARD = 5.00;
+    const SERVICES = {
+        followers: { name: 'Followers', pricePer1k: 57, min: 50, max: 100000, discounts: [{ quantity: 10000, newPricePer1k: 42 },{ quantity: 25000, newPricePer1k: 40 }] },
+        likes: { name: 'Likes', pricePer1k: 4, min: 100, max: 50000, discounts: [{ quantity: 20000, newPricePer1k: 3.5 }] },
+        views: { name: 'Views', pricePer1k: 0.85, min: 500, max: 1000000, discounts: [] }
+    };
+
+    // --- UTILITY FUNCTIONS ---
+    const getStoredData = (key) => { try { const d=localStorage.getItem(key); return "currentUser"===key&&d?JSON.parse(d):d?JSON.parse(d):[] } catch(e){return"currentUser"===key?null:[]} };
+    const setStoredData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+    
+    // UPDATED showAlert function with animations and status
+    function showAlert(msg, status = 'info', isSpecial = false) {
+        const alertEl = document.getElementById("customAlert");
+        const msgEl = document.getElementById("customAlertMsg");
+
+        alertEl.className = '';
+        alertEl.style.animation = 'none';
+        void alertEl.offsetWidth; 
+
+        alertEl.id = "customAlert";
+
+        if (isSpecial) {
+            alertEl.classList.add("referral-alert");
+            msgEl.innerHTML = msg;
+        } else {
+                        msgEl.innerText = msg;
+        }
+
+        if (status === 'success') {
+            alertEl.classList.add('success');
+        } else if (status === 'error') {
+            alertEl.classList.add('error');
+        }
+        
+        alertEl.style.display = "block";
+        const duration = isSpecial ? 10000 : 4000;
+        setTimeout(() => {
+            alertEl.style.display = "none";
+        }, duration);
+    }
+
+    const showLoader = (btn) => { if(btn) { btn.classList.add('loading'); btn.disabled = true; } };
+    const hideLoader = (btn) => { if(btn) { btn.classList.remove('loading'); btn.disabled = false; } };
+
+    // --- AUTHENTICATION & UI ---
+    function showRegister() { document.getElementById('loginPage').classList.add('hidden'); document.getElementById('registerPage').classList.remove('hidden'); }
+    function showLogin() { document.getElementById('registerPage').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); }
+    function register() {
+        const u = document.getElementById('registerUsername').value.trim(), p = document.getElementById('registerPassword').value.trim(), e = document.getElementById('registerEmail').value.trim(), refCode = document.getElementById('registerReferralCode').value.trim();
+        if (!u || !p || !e) { showAlert('Please fill all fields.', 'error'); return; }
+        if (u.toLowerCase() === adminUser) { showAlert('This username is reserved.', 'error'); return; }
+                let users = getStoredData('users');
+        if (users.find(user => user.username.toLowerCase() === u.toLowerCase())) { showAlert('Username already exists.', 'error'); return; }
+        users.push({ username: u, password: p, email: e, regAt: new Date().toLocaleString(), balance: 0 });
+        
+        if (refCode) {
+            const referrer = users.find(user => user.username.toLowerCase() === refCode.toLowerCase());
+            if (referrer && referrer.username.toLowerCase() !== u.toLowerCase()) {
+                let referrals = getStoredData('referrals');
+                referrals.push({ id: `REF-${Date.now()}`, referrer: referrer.username, referredUser: u, date: new Date().toLocaleString(), status: 'Pending' });
+                setStoredData('referrals', referrals);
+                showAlert('Registered with referral! Your referrer will be rewarded soon.', 'success');
+            } else showAlert('Registered successfully, but the referral code was invalid or your own.', 'info');
+        } else showAlert('Registered successfully! You can now login.', 'success');
+        
+        setStoredData('users', users);
+        showLogin();
+    }
+    function login() { const u = document.getElementById('loginUsername').value.trim(), p = document.getElementById('loginPassword').value.trim(); if (u === adminUser && p === adminPass) handleSuccessfulLogin({ username: 'admin' }); else { const user = getStoredData('users').find(user => user.username.toLowerCase() === u.toLowerCase() && user.password === p); if (!user) { showAlert('Invalid credentials.', 'error'); return; } handleSuccessfulLogin(user); } }
+    function handleSuccessfulLogin(user) {
+        setStoredData('currentUser', user);
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('registerPage').classList.add('hidden');
+        if (user.username === 'admin') {
+                        document.getElementById('adminDashboard').style.display = 'block';
+            document.getElementById('menuContainer').classList.remove('hidden');
+            document.getElementById('headerControls').classList.add('hidden');
+            document.getElementById('referralBtn').classList.add('hidden');
+            populateAdminDashboard();
+        } else {
+            document.getElementById('mainContent').style.display = 'block';
+            document.getElementById('headerControls').classList.remove('hidden');
+            document.getElementById('menuContainer').classList.remove('hidden');
+            document.getElementById('referralBtn').classList.remove('hidden');
+            loadUserData();
+            if(!getStoredData('notifications').find(n => n.username === user.username && n.type === 'welcome')) {
+                createNotification(user.username, `👋 Welcome to the panel, ${user.username}! Check out the FAQ tab if you have questions.`, 'welcome');
+            }
+        }
+    }
+    function logout() { localStorage.removeItem('currentUser'); location.reload(); }
+    function toggleMenu() { document.getElementById('dropdownMenu').classList.toggle('show'); }
+    function showService(serviceName) { document.querySelectorAll('.service-panel').forEach(p=>p.classList.add('hidden'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById(`${serviceName}Service`).classList.remove('hidden');document.getElementById(`${serviceName}Tab`).classList.add('active'); }
+
+    // --- USER FUNCTIONS (REFERRAL SYSTEM UPDATED) ---
+    function openWhatsAppSupport() {
+        const message = encodeURIComponent("Hi, I need help");
+        window.open(`https://wa.me/9864676439?text=${message}`, '_blank');
+    }
+    function openInstagram() {
+        window.open('https://www.instagram.com/anime_x_stake', '_blank');
+    }
+        
+    function showReferralInfo() {
+        const currentUser = getStoredData("currentUser");
+        if (!currentUser) return;
+        const username = currentUser.username;
+        const reward = REFERRAL_REWARD.toFixed(2);
+        const baseUrl = window.location.href.split('?')[0];
+        const referralLink = `${baseUrl}?ref=${username}`;
+
+        const alertHTML = `
+            <h3>Refer & Earn</h3>
+            <p>Share your link or code. When friends register, you'll earn a <strong>₹${reward} bonus</strong>!</p>
+            <div class="input-group" style="margin-bottom: 10px;">
+                <label>Your Referral Link</label>
+                <input type="text" value="${referralLink}" readonly onclick="copyToClipboard('${referralLink}', 'Link')">
+            </div>
+            <div class="input-group">
+                <label>Your Referral Code</label>
+                <input type="text" value="${username}" readonly onclick="copyToClipboard('${username}', 'Code')">
+            </div>
+            <small>(Click on the link or code to copy)</small>`;
+        showAlert(alertHTML, 'info', true);
+    }
+
+    // FIXED: More robust copyToClipboard function
+    function copyToClipboard(text, type = 'Text') {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(() => {
+                showAlert(`${type} copied successfully!`, 'success');
+            }, () => {
+                showAlert(`Failed to copy ${type}.`, 'error');
+            });
+        } else {
+            let textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showAlert(`${type} copied successfully!`, 'success');
+                } else {
+                    showAlert(`Failed to copy ${type}. Please copy it manually.`, 'error');
+                }
+            } catch (err) {
+                showAlert(`Failed to copy ${type}. Please copy it manually.`, 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+    }
+
+    function getPrice(type, quantity) { const a=SERVICES[type];let b=a.pricePer1k,c=null;const d=(a.discounts||[]).sort((a,b)=>b.quantity-a.quantity);for(const e of d)if(quantity>=e.quantity){b=e.newPricePer1k,c=e;break}return{pricePer1k:b,discountApplied:c} }
+    function calculateTotal(type) { const a=SERVICES[type];if(!a)return;const b=parseInt(document.getElementById(`${type}Quantity`).value)||0,{pricePer1k:c,discountApplied:d}=getPrice(type,b),e=(b/1e3)*c;document.getElementById(`${type}Total`).innerText=e.toFixed(2);const f=document.getElementById(`${type}DiscountInfo`);d?f.innerText=`Discount Applied: ₹${d.newPricePer1k}/1K for orders over ${d.quantity}!`:f.innerText="" }
+        function loadUserData() { const c=getStoredData("currentUser");if(!c||!c.username||"admin"===c.username)return;const a=getStoredData("users").find(a=>a.username===c.username);a&&(document.getElementById("balance").innerText=parseFloat(a.balance).toFixed(2),loadOrders(c.username),loadPaymentHistory(c.username),loadProfileData(c.username),loadNotifications(c.username)) }
+    function loadProfileData(username) { const a=getStoredData("users").find(a=>a.username===username),b=getStoredData("orders").filter(a=>a.username===username);if(!a)return;document.getElementById("profileUsername").innerText=a.username,document.getElementById("profileEmail").innerText=a.email,document.getElementById("profileBalance").innerText=parseFloat(a.balance).toFixed(2),document.getElementById("profileRegDate").innerText=a.regAt,document.getElementById("profileTotalOrders").innerText=b.length,document.getElementById("profileTotalSpent").innerText=b.reduce((a,b)=>a+parseFloat(b.total),0).toFixed(2) }
+    function changePassword(btn) {
+        showLoader(btn);
+        const c=getStoredData("currentUser"),a=document.getElementById("currentPassword").value,d=document.getElementById("newPassword").value,e=document.getElementById("confirmNewPassword").value;
+        if(!a||!d||!e)return showAlert("Please fill all password fields.", 'error'),void hideLoader(btn);
+        let b=getStoredData("users");const f=b.findIndex(a=>a.username===c.username),g=b[f];
+        if(g.password!==a)return showAlert("Current password is incorrect.", 'error'),void hideLoader(btn);
+        if(d!==e)return showAlert("New passwords do not match.", 'error'),void hideLoader(btn);
+        if(d.length<4)return showAlert("New password must be at least 4 characters long.", 'error'),void hideLoader(btn);
+        b[f].password=d,setStoredData("users",b),setStoredData("currentUser",b[f]),document.getElementById("currentPassword").value="",document.getElementById("newPassword").value="",document.getElementById("confirmNewPassword").value="",showAlert("Password changed successfully!", 'success'),hideLoader(btn)
+    }
+    function placeOrder(type, btn) { showLoader(btn);setTimeout(()=>{const c=getStoredData("currentUser"),a=SERVICES[type],d=`OID-${Date.now()}`,e=document.getElementById(`${type}Link`).value.trim(),f=parseInt(document.getElementById(`${type}Quantity`).value);if(!e.startsWith("http")||isNaN(f)||f<a.min||f>a.max)return showAlert(`Invalid input. Check link and quantity (Min: ${a.min}, Max: ${a.max}).`, 'error'),void hideLoader(btn);const {pricePer1k:g}=getPrice(type,f),h=parseFloat((f/1e3*g).toFixed(2));let b=getStoredData("users");const i=b.findIndex(a=>a.username===c.username);if(b[i].balance<h)return showAlert("Insufficient Balance.", 'error'),void hideLoader(btn);b[i].balance-=h,setStoredData("users",b);let j=getStoredData("orders");j.push({id:d,username:c.username,type:a.name,link:e,qty:f,total:h.toFixed(2),time:new Date().toLocaleString(),status:"Pending"}),setStoredData("orders",j),showAlert(`Your ${a.name} order has been placed successfully!`, 'success'),loadUserData(),hideLoader(btn)},500) }
+    function submitUTR(btn) { showLoader(btn);const a=getStoredData("currentUser"),c=document.getElementById("utr").value.trim(),d=parseFloat(document.getElementById("amount").value);if(!c||isNaN(d)||d<10)return showAlert("Invalid UTR or amount.", 'error'),void hideLoader(btn);let b=getStoredData("payments");if(b.find(a=>a.utr===c))return showAlert("This UTR has already been submitted.", 'error'),void hideLoader(btn);b.push({id:`UTR-${c}`,username:a.username,amount:d.toFixed(2),utr:c,time:new Date().toLocaleString(),status:"Pending Verification"}),setStoredData("payments",b),showAlert("UTR submitted for verification!", 'success'),loadPaymentHistory(a.username),hideLoader(btn) }
+    function loadOrders(username) { const a=getStoredData("orders").filter(a=>a.username===username),b=document.getElementById("orderList");b.innerHTML=a.length?a.slice().reverse().map(a=>`<div class="history-item"><strong>Order: ${a.type}</strong><br>Time: ${a.time}<br>Link: ${a.link}<br>Qty: ${a.qty} | Total: ₹${a.total}<br>Status: <span class="${"Completed"===a.status?"status-completed":"status-pending"}">${a.status}</span></div>`).join(""):`<p>You have no orders.</p>` }
+    function loadPaymentHistory(username) { const a=getStoredData("payments").filter(a=>a.username===username),b=document.getElementById("paymentList");b.innerHTML=a.length?a.slice().reverse().map(a=>`<div class="history-item"><strong>${a.time}</strong><br>Amount: ₹${a.amount}<br>UTR: ${a.utr}<br>Status: <span class="${"Completed"===a.status?"status-completed":"status-pending"}">${a.status}</span></div>`).join(""):`<p>You have no payment history.</p>` }
+
+    // --- NOTIFICATION FUNCTIONS ---
+        function createNotification(username, message, type='general') { let n = getStoredData('notifications'); n.push({ id: `N-${Date.now()}`, username, message, type, time: new Date().toLocaleString(), read: false }); setStoredData('notifications', n); loadNotifications(username); }
+    function loadNotifications(username) {
+        const userNotifications = getStoredData('notifications').filter(n => n.username === username);
+        const panel = document.getElementById('notificationPanel');
+        panel.innerHTML = !userNotifications.length ? '<div class="notification-item">No new notifications.</div>' : userNotifications.slice().reverse().map(n => `<div class="notification-item">${n.message}<br><small>${n.time}</small></div>`).join('');
+        const hasUnread = userNotifications.some(n => !n.read);
+        document.getElementById('notificationDot').classList.toggle('active', hasUnread);
+    }
+    function toggleNotifications() { const panel = document.getElementById('notificationPanel'); panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; if (panel.style.display === 'block') markNotificationsAsRead(); }
+    function markNotificationsAsRead() {
+        const currentUser = getStoredData('currentUser');
+        let notifications = getStoredData('notifications');
+        notifications.forEach(n => { if (n.username === currentUser.username) n.read = true; });
+        setStoredData('notifications', notifications);
+        document.getElementById('notificationDot').classList.remove('active');
+    }
+
+    // --- ADMIN FUNCTIONS ---
+    function populateAdminDashboard() {
+        const a=document.getElementById("adminSearchInput").value.toLowerCase();let b=getStoredData("orders"),c=getStoredData("payments"),d=getStoredData("referrals");
+        if(a){const e=b=>Object.values(b).some(b=>String(b).toLowerCase().includes(a));b=b.filter(e),c=c.filter(e),d=d.filter(e)}
+        const f=getStoredData("orders");document.getElementById("totalUsers").innerText=getStoredData("users").length,document.getElementById("totalOrders").innerText=f.length,document.getElementById("totalRevenue").innerText=f.reduce((a,b)=>a+parseFloat(b.total),0).toFixed(2);
+        const g=(a,b)=>{if(!a.length)return"<p>No items to display.</p>";return a.slice().reverse().map(a=>{const c=b.includes("Pending")?`<button class="btn btn-action" onclick="${b.includes("Order")?"completeOrder":"verifyPayment"}('${a.id}', this)"><span class="btn-text">${b.includes("Order")?"Complete":"Verify"}</span><div class="loader"></div></button>`:'<span class="status-completed">Completed</span>',d=b.includes("Order")?`<strong>Type: ${a.type}</strong><br><strong>User:</strong> ${a.username}<br><strong>Link:</strong> ${a.link}<br><small>Qty: ${a.qty} | Time: ${a.time}</small>`:`<strong>User:</strong> ${a.username}<br><strong>Amt:</strong> ₹${a.amount}<br><small>UTR: ${a.utr}</small>`;return`<div class="admin-list-item"><div>${d}</div>${c}</div>`}).join("")},
+                h=a=>{if(!a.length)return"<p>No items to display.</p>";return a.slice().reverse().map(a=>{const b="Pending"===a.status?`<button class="btn btn-action" onclick="rewardReferrer('${a.id}', this)"><span class="btn-text">Reward ₹${REFERRAL_REWARD.toFixed(2)}</span><div class="loader"></div></button>`:'<span class="status-completed">Rewarded</span>',c=`<strong>Referrer:</strong> ${a.referrer}<br><strong>New User:</strong> ${a.referredUser}<br><small>Date: ${a.date}</small>`;return`<div class="admin-list-item"><div>${c}</div>${b}</div>`}).join("")};
+        const i=b.filter(a=>"Pending"===a.status);document.getElementById("pendingFollowersList").innerHTML=g(i.filter(a=>"Followers"===a.type),"Pending Order"),document.getElementById("pendingLikesList").innerHTML=g(i.filter(a=>"Likes"===a.type),"Pending Order"),document.getElementById("pendingViewsList").innerHTML=g(i.filter(a=>"Views"===a.type),"Pending Order"),document.getElementById("completedOrdersList").innerHTML=g(b.filter(a=>"Completed"===a.status),"Completed Order"),document.getElementById("pendingPaymentsList").innerHTML=g(c.filter(a=>"Pending Verification"===a.status),"Pending Payment"),document.getElementById("completedPaymentsList").innerHTML=g(c.filter(a=>"Completed"===a.status),"Completed Payment"),document.getElementById("pendingReferralsList").innerHTML=h(d.filter(a=>"Pending"===a.status)),document.getElementById("rewardedReferralsList").innerHTML=h(d.filter(a=>"Pending"!==a.status))
+    }
+    function completeOrder(orderId, btn) { showLoader(btn); setTimeout(() => { let a=getStoredData("orders");const b=a.findIndex(a=>a.id===orderId);-1!==b&&(a[b].status="Completed",setStoredData("orders",a),showAlert("Order marked as completed!", 'success'),createNotification(a[b].username,`✅ Your order for ${a[b].qty} ${a[b].type} has been completed.`),populateAdminDashboard())},500) }
+    function adminAddMoney() { const a=document.getElementById("adminUsernameInput").value.trim(),c=parseFloat(document.getElementById("adminAmountInput").value);if(!a||isNaN(c)){showAlert("Invalid username or amount.", 'error');return}let b=getStoredData("users");const d=b.findIndex(b=>b.username===a);if(-1===d){showAlert("User not found.", 'error');return}b[d].balance=(b[d].balance||0)+c,setStoredData("users",b),showAlert(`₹${c.toFixed(2)} updated for ${a}'s account.`, 'success'),createNotification(a,`💰 Admin has updated your balance by ₹${c.toFixed(2)}.`),document.getElementById("adminUsernameInput").value="",document.getElementById("adminAmountInput").value="" }
+    function verifyPayment(paymentId, btn) { showLoader(btn); setTimeout(() => { let b=getStoredData("payments");const c=b.findIndex(a=>a.id===paymentId);if(-1===c){showAlert("Payment not found.", 'error');hideLoader(btn);return}const d=b[c];if("Completed"===d.status){showAlert("This payment has already been verified.", 'error');hideLoader(btn);return}let a=getStoredData("users");const e=a.findIndex(a=>a.username===d.username);if(-1===e){showAlert(`User '${d.username}' not found for this payment.`, 'error');hideLoader(btn);return}a[e].balance=(a[e].balance||0)+parseFloat(d.amount),b[c].status="Completed",setStoredData("users",a),setStoredData("payments",b),showAlert(`Payment for ${d.username} verified! Balance updated.`, 'success'),createNotification(d.username,`💰 ₹${d.amount} has been added to your wallet.`),populateAdminDashboard()},500) }
+    function rewardReferrer(referralId, btn) { showLoader(btn); setTimeout(() => { let b=getStoredData("referrals");const c=b.findIndex(a=>a.id===referralId);if(-1===c){showAlert("Referral not found.", 'error');hideLoader(btn);return}const d=b[c];if("Pending"!==d.status){showAlert("This referral has already been rewarded.", 'error');hideLoader(btn);return}let a=getStoredData("users");const e=a.findIndex(a=>a.username===d.referrer);if(-1===e){showAlert(`Referrer user '${d.referrer}' not found!`, 'error');hideLoader(btn);return}a[e].balance=(a[e].balance||0)+REFERRAL_REWARD,b[c].status="Rewarded",setStoredData("users",a),setStoredData("referrals",b),showAlert(`Rewarded ${d.referrer} with ₹${REFERRAL_REWARD.toFixed(2)}.`, 'success'),createNotification(d.referrer,`🎉 You've received a ₹${REFERRAL_REWARD.toFixed(2)} reward for referring ${d.referredUser}!`),populateAdminDashboard()},500) }
+    function backupData() { try{const a={users:getStoredData("users"),orders:getStoredData("orders"),payments:getStoredData("payments"),referrals:getStoredData("referrals"),notifications:getStoredData("notifications")},b=JSON.stringify(a,null,2),c=new Blob([b],{type:"application/json"}),d=URL.createObjectURL(c),e=document.createElement("a");e.href=d;const f=(new Date).toISOString().slice(0,10);e.download=`dhiren-services-backup-${f}.json`,document.body.appendChild(e),e.click(),document.body.removeChild(e),URL.revokeObjectURL(d),showAlert("Data has been exported successfully!", 'success')}catch(a){showAlert("An error occurred during data export.", 'error')} }
+        function handleFileSelect(event) { const a=event.target.files[0];if(!a)return;const b=new FileReader;b.onload=function(c){try{const d=JSON.parse(c.target.result);if(!d.users||!d.orders||!d.payments)throw new Error("Invalid or corrupted backup file.");const e=window.confirm("Are you sure you want to restore data from this file?\nThis will OVERWRITE all current data.");e&&(setStoredData("users",d.users),setStoredData("orders",d.orders),setStoredData("payments",d.payments),setStoredData("referrals",d.referrals||[]),setStoredData("notifications",d.notifications||[]),showAlert("Data restored successfully! The dashboard has been updated.", 'success'),populateAdminDashboard())}catch(a){showAlert("Error: "+a.message, 'error')}finally{event.target.value=""}},b.readAsText(a) }
+    
+    // UPDATED: Handles auto-filling referral code from URL on page load
+    document.addEventListener("DOMContentLoaded", () => {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refCodeFromUrl = urlParams.get('ref');
+            if (refCodeFromUrl) {
+                const referralInput = document.getElementById('registerReferralCode');
+                if (referralInput) {
+                    referralInput.value = refCodeFromUrl;
+                    const toggleLinkDiv = document.querySelector('#registerPage .toggle-link');
+                    if (toggleLinkDiv && !document.getElementById('refMessage')) {
+                        let refMessage = document.createElement('p');
+                        refMessage.id = 'refMessage';
+                        refMessage.textContent = `Referral code "${refCodeFromUrl}" applied!`;
+                        refMessage.style.color = '#22c55e';
+                        refMessage.style.marginTop = '15px';
+                        refMessage.style.fontWeight = '600';
+                        toggleLinkDiv.parentNode.insertBefore(refMessage, toggleLinkDiv);
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Could not parse URL params:", e);
+        }
+
+        const currentUser = getStoredData("currentUser");
+        if (currentUser && currentUser.username) {
+            handleSuccessfulLogin(currentUser);
+        }
+    });
+  </script>
+</body>
+</html>
